@@ -1,0 +1,23 @@
+# Video files
+*.mp4
+*.mp4.part
+*.mp4.ytdl
+*.mkv
+*.avi
+*.mov
+*.webm
+
+# Extracted frames (raw - not in repo)
+frames/
+frames-temp/
+
+# Audio files
+*.mp3
+*.wav
+*.m4a
+
+# Raw whisper output files (keep .txt transcript but not the others)
+*.vtt
+*.srt
+*.tsv
+*.json
