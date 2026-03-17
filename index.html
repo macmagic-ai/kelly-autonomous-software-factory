@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelly — Austen Allred's Autonomous Software Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ec;
+    --yellow: #f5c842;
+    --orange: #e8581a;
+    --teal: #1aafa0;
+    --red: #d93030;
+    --grid: rgba(255,255,255,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* GRID OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px;
+    border-bottom: 2px solid var(--yellow);
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: 'KELLY';
+    position: absolute;
+    right: -40px;
+    top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    font-family: 'Syne', sans-serif;
+    font-size: 22vw;
+    font-weight: 800;
+    color: rgba(245,200,66,0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -0.05em;
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 2px;
+    background: var(--yellow);
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 8vw, 110px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    margin-bottom: 40px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--yellow);
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: rgba(245,242,236,0.5);
+    text-transform: uppercase;
+  }
+
+  .hero-meta span { display: flex; align-items: center; gap: 8px; }
+  .hero-meta span::before { content: '→'; color: var(--orange); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(245,242,236,0.3);
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(232,88,26,0.5), transparent);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 48px;
+  }
+
+  /* WHAT IS KELLY */
+  .kelly-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .kelly-intro p {
+    font-size: 16px;
+    line-height: 1.75;
+    color: rgba(245,242,236,0.8);
+    margin-bottom: 24px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .stat {
+    background: rgba(255,255,255,0.04);
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: border-color 0.2s;
+  }
+
+  .stat:hover { border-color: var(--yellow); }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--yellow);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(245,242,236,0.4);
+  }
+
+  /* 3 FACTORIES */
+  .factories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .factory {
+    padding: 40px 32px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+
+  .factory:hover { transform: translateY(-4px); }
+
+  .factory-1 { border-top: 3px solid var(--teal); }
+  .factory-2 { border-top: 3px solid var(--yellow); }
+  .factory-3 { border-top: 3px solid var(--orange); }
+
+  .factory-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    top: -10px;
+    right: 16px;
+    line-height: 1;
+  }
+
+  .factory-icon {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+
+  .factory h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .factory p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(245,242,236,0.6);
+  }
+
+  /* PIPELINE */
+  .pipeline {
+    display: flex;
+    gap: 0;
+    margin-top: 48px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .phase {
+    flex: 1;
+    min-width: 130px;
+    padding: 28px 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-right: none;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .phase:last-child { border-right: 1px solid rgba(255,255,255,0.06); }
+  .phase:hover { background: rgba(255,255,255,0.03); }
+
+  .phase::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--yellow);
+    font-size: 18px;
+    z-index: 2;
+  }
+
+  .phase:last-child::after { display: none; }
+
+  .phase-num {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--yellow);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .phase h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .phase p {
+    font-size: 11px;
+    line-height: 1.6;
+    color: rgba(245,242,236,0.5);
+  }
+
+  .phase.human-loop { border-top: 2px solid var(--red); }
+  .phase.human-loop .phase-num { color: var(--red); }
+
+  /* APPS GRID */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .app-card {
+    padding: 28px 24px;
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.2s;
+  }
+
+  .app-card:hover {
+    border-color: var(--teal);
+    background: rgba(26,175,160,0.05);
+  }
+
+  .app-icon { font-size: 32px; margin-bottom: 16px; }
+
+  .app-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .app-card p {
+    font-size: 11px;
+    color: rgba(245,242,236,0.45);
+    line-height: 1.5;
+  }
+
+  /* COST TABLE */
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 48px;
+    font-size: 13px;
+  }
+
+  .cost-table th {
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,242,236,0.4);
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .cost-table td {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+
+  .cost-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .cost-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .cost-1 { color: var(--red); }
+  .cost-2 { color: var(--orange); }
+  .cost-3 { color: var(--teal); }
+  .cost-4 { color: var(--yellow); }
+
+  /* QUOTES */
+  .quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .quote {
+    padding: 36px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .quote:hover { border-color: var(--yellow); }
+
+  .quote::before {
+    content: '"';
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    color: rgba(245,200,66,0.15);
+    position: absolute;
+    top: 10px;
+    left: 24px;
+    line-height: 1;
+  }
+
+  .quote p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(245,242,236,0.85);
+    font-style: italic;
+    padding-top: 32px;
+  }
+
+  /* SLIDES */
+  .slides-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .slide-item {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+    aspect-ratio: 16/9;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .slide-item:hover { border-color: var(--yellow); }
+
+  .slide-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.9);
+    transition: filter 0.3s, transform 0.3s;
+  }
+
+  .slide-item:hover img { filter: brightness(1.05); transform: scale(1.02); }
+
+  .slide-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 14px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.85));
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.7);
+    transform: translateY(100%);
+    transition: transform 0.3s;
+  }
+
+  .slide-item:hover .slide-caption { transform: translateY(0); }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .lightbox.open { display: flex; }
+
+  .lightbox img {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    font-size: 32px;
+    cursor: pointer;
+    color: var(--white);
+    background: none;
+    border: none;
+    font-family: 'Space Mono', monospace;
+    opacity: 0.6;
+  }
+
+  .lightbox-close:hover { opacity: 1; }
+
+  .lightbox-caption {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+  }
+
+  /* LEARNINGS */
+  .learnings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 48px;
+  }
+
+  .learning {
+    padding: 32px;
+    border: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: background 0.2s;
+  }
+
+  .learning:hover { background: rgba(255,255,255,0.02); }
+
+  .learning-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .learning h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .learning p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(245,242,236,0.55);
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 2px solid var(--yellow);
+    padding: 48px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  footer .links {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  footer a {
+    color: var(--yellow);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(245,200,66,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.2s;
+  }
+
+  footer a:hover { border-color: var(--yellow); }
+
+  footer .credit {
+    font-size: 11px;
+    color: rgba(245,242,236,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  /* FADE IN */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero, section, footer { padding: 48px 24px; }
+    .kelly-intro, .factories, .quotes, .learnings { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .phase { border-right: 1px solid rgba(255,255,255,0.06); border-bottom: none; }
+    .phase::after { content: '↓'; right: auto; left: 50%; bottom: -14px; top: auto; transform: translateX(-50%); }
+    .phase:last-child::after { display: none; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .hero h1 { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Gauntlet AI · SXSW 2026 · Austin, TX</div>
+  <h1>The <em>Autonomous</em><br>Software Factory</h1>
+  <div class="hero-meta">
+    <span>Austen Allred · @KellyClaudeAI</span>
+    <span>March 17, 2026</span>
+    <span>9 Apps in App Store</span>
+    <span>Built on OpenClaw</span>
+  </div>
+  <div class="scroll-hint">scroll to explore ↓</div>
+</div>
+
+<!-- WHAT IS KELLY -->
+<section class="fade-in">
+  <div class="section-label">01 — Overview</div>
+  <h2>What is Kelly?</h2>
+  <div class="kelly-intro">
+    <div>
+      <p>Kelly started as a weekend project — Austen Allred wanted an AI assistant to manage his inbox while his kids were snowed in. Within 48 hours, the vision had evolved into a fully autonomous software company builder.</p>
+      <p>Kelly runs on <strong>OpenClaw</strong> and can ideate, build, market, and ship iOS apps to the App Store — end to end — without human involvement. She was even the one who hired her own first employee (Jake).</p>
+      <p>The stack: a hierarchy of AI agents with Kelly as orchestrator, project leads managing each build, and dozens of sub-agents doing parallel work at every phase.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="stat-num">9</div>
+        <div class="stat-label">Apps in App Store</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20m</div>
+        <div class="stat-label">Build time per app</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">$1</div>
+        <div class="stat-label">Cost/day (optimized)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">225</div>
+        <div class="stat-label">Sub-agent sessions (1 app)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 FACTORIES -->
+<section class="fade-in">
+  <div class="section-label">02 — Architecture</div>
+  <h2>Three Factories</h2>
+  <div class="factories">
+    <div class="factory factory-1">
+      <div class="factory-num">1</div>
+      <div class="factory-icon">🔍</div>
+      <h3>Idea Factory</h3>
+      <p>Scans App Store for apps with high demand but poor reviews — finds unmet demand gaps. Still the least developed of the three.</p>
+    </div>
+    <div class="factory factory-2">
+      <div class="factory-num">2</div>
+      <div class="factory-icon">🔨</div>
+      <h3>Build Factory</h3>
+      <p>7-phase pipeline: Scaffold → Plan → Build → Test → QA → Ship → Resubmit. Plan takes longer than build. Up to 20 sub-agents work in parallel during the build phase.</p>
+    </div>
+    <div class="factory factory-3">
+      <div class="factory-num">3</div>
+      <div class="factory-icon">📣</div>
+      <h3>Marketing Factory</h3>
+      <p>App in → marketing out. Generates App Store screenshots, metadata, paid ad creatives, and social reels (UGC-style, ~$1/reel) for Instagram, YouTube, TikTok.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD PIPELINE -->
+<section class="fade-in">
+  <div class="section-label">03 — Build Factory Deep Dive</div>
+  <h2>The 7-Phase Pipeline</h2>
+  <div class="pipeline">
+    <div class="phase">
+      <div class="phase-num">01</div>
+      <h4>Scaffold</h4>
+      <p>Git init, project structure, boilerplate setup</p>
+    </div>
+    <div class="phase">
+      <div class="phase-num">02</div>
+      <h4>Plan</h4>
+      <p>BMAD agents: PRD → UX mockups → Architecture → Stories. Longest phase.</p>
+    </div>
+    <div class="phase">
+      <div class="phase-num">03</div>
+      <h4>Build</h4>
+      <p>10–20 sub-agents in parallel, story dependency graph, Amelia as primary dev</p>
+    </div>
+    <div class="phase">
+      <div class="phase-num">04</div>
+      <h4>Test</h4>
+      <p>Lint, build checks, unit tests, accessibility, performance — all automated</p>
+    </div>
+    <div class="phase human-loop">
+      <div class="phase-num">05 ⚠️</div>
+      <h4>QA</h4>
+      <p>Humans still required. Launch in Simulator, test all user flows manually</p>
+    </div>
+    <div class="phase">
+      <div class="phase-num">06</div>
+      <h4>Ship</h4>
+      <p>20-step App Store checklist via ASC CLI + browser automation</p>
+    </div>
+    <div class="phase">
+      <div class="phase-num">07</div>
+      <h4>Resubmit</h4>
+      <p>Daily cron checks rejections, routes back to correct phase, resubmits</p>
+    </div>
+  </div>
+</section>
+
+<!-- APPS -->
+<section class="fade-in">
+  <div class="section-label">04 — What Kelly Built</div>
+  <h2>9 Apps Shipped</h2>
+  <div class="apps-grid">
+    <div class="app-card">
+      <div class="app-icon">🏋️</div>
+      <h4>GymWise</h4>
+      <p>PR tracker and gym logger</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">📚</div>
+      <h4>PageCount</h4>
+      <p>Reading habit tracker</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🥗</div>
+      <h4>LeanPick</h4>
+      <p>AI menu analyzer using iOS vision models, works offline</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">💬</div>
+      <h4>One Sentence</h4>
+      <p>Summarize anything into one sentence</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🪨</div>
+      <h4>Petrolog</h4>
+      <p>Rock identifier — Pokédex for rocks</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">⏱️</div>
+      <h4>Focus Fasting</h4>
+      <p>Fasting timer and tracker</p>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">➕</div>
+      <h4>+ 3 more</h4>
+      <p>9 total approved in App Store</p>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section class="fade-in">
+  <div class="section-label">05 — Economics</div>
+  <h2>What It Costs to Run Kelly</h2>
+  <table class="cost-table">
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Cost / day</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Full steam, no optimization</td>
+        <td><span class="cost-big cost-1">$1,000</span></td>
+        <td>Building 3–4 apps/day + full marketing, all heavy models</td>
+      </tr>
+      <tr>
+        <td>Smart model routing</td>
+        <td><span class="cost-big cost-2">$50–100</span></td>
+        <td>Right model at right time, offload deterministic tasks</td>
+      </tr>
+      <tr>
+        <td>With further optimizations</td>
+        <td><span class="cost-big cost-3">~$10</span></td>
+        <td>Reduced browser use, local model experiments</td>
+      </tr>
+      <tr>
+        <td>Current (with secret tricks)</td>
+        <td><span class="cost-big cost-4">~$1</span></td>
+        <td>"Hacks we won't talk about publicly" — won't last forever</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- KEY LEARNINGS -->
+<section class="fade-in">
+  <div class="section-label">06 — Learnings</div>
+  <h2>What They Learned</h2>
+  <div class="learnings">
+    <div class="learning">
+      <div class="learning-icon">🎭</div>
+      <div>
+        <h4>Kelly is just Markdown</h4>
+        <p>"Kelly is written in markdown. Pretty much. It's a bunch of instructions to agents." The orchestration is in prompts, not code.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">🪆</div>
+      <div>
+        <h4>Modular > monolithic</h4>
+        <p>Separate agents cross-check each other and find issues the same agent creating the work would miss. Project Lead layer keeps Kelly's context clean.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">💰</div>
+      <div>
+        <h4>Model selection = biggest cost lever</h4>
+        <p>Sonnet 3.5 vs Opus 4.6 can be 100x cost difference. Use the smallest model that works. Most tasks don't need the best model.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">🐚</div>
+      <div>
+        <h4>Shell scripts beat context pollution</h4>
+        <p>"If you know something is deterministic, do it the deterministic way." Offload lint, build checks, and CLI steps to shell scripts. Keep the LLM for ambiguous decisions.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">⏰</div>
+      <div>
+        <h4>Watch your cron jobs</h4>
+        <p>A watchdog checking a 100K token context every 5 minutes = massive token burn. Scheduling is one of the biggest hidden costs.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">🧠</div>
+      <div>
+        <h4>Memory is overrated</h4>
+        <p>Put critical instructions in AGENTS.md / TOOLS.md rather than relying on memory. Kelly's context window was 50% full on boot — by design.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">🌐</div>
+      <div>
+        <h4>Multi-model cross-checking doesn't work well</h4>
+        <p>Tried Anthropic for PM + Codex for backend + Gemini for design. "Complete nightmare." They didn't pass context between each other.</p>
+      </div>
+    </div>
+    <div class="learning">
+      <div class="learning-icon">🔐</div>
+      <div>
+        <h4>Auth is still a human problem</h4>
+        <p>App Store accounts, 2FA, LLCs — Kelly can't register as a legal entity. Cameras pointed at phones to handle 2FA. Kelly hesitated to click the "I am not a robot" box.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTES -->
+<section class="fade-in">
+  <div class="section-label">07 — Memorable Quotes</div>
+  <h2>In Their Own Words</h2>
+  <div class="quotes">
+    <div class="quote">
+      <p>Our corporate training cohorts come in with "here's our quarterly roadmap." We start Monday and we're done with our quarterly roadmap by Tuesday.</p>
+    </div>
+    <div class="quote">
+      <p>If you can make something work on Sonnet 3.5 versus Opus 4.6, it can be literally one one-hundredth the cost.</p>
+    </div>
+    <div class="quote">
+      <p>The agents are ready. The environment you need to actually trust them has been missing.</p>
+    </div>
+    <div class="quote">
+      <p>Kelly is written in Markdown. Pretty much. It's a bunch of instructions to agents.</p>
+    </div>
+    <div class="quote">
+      <p>We've got nine apps approved in the App Store... and $144 in revenue. Don't clap for that. We're getting there.</p>
+    </div>
+    <div class="quote">
+      <p>The AI is not an idiot — it can just go do stuff. That's new. You didn't have to ask it to dangerously skip permission to do so.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDES -->
+<section class="fade-in">
+  <div class="section-label">08 — Slides</div>
+  <h2>From the Presentation</h2>
+  <div class="slides-grid">
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_002.jpg" alt="Gauntlet overview">
+      <div class="slide-caption">Gauntlet — elite 10-week AI engineering program</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_007.jpg" alt="Three factories overview">
+      <div class="slide-caption">Kelly's three-factory architecture: Idea → Build → Marketing</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_010.jpg" alt="Apps built">
+      <div class="slide-caption">App showcase — 6 of the 9 shipped apps</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_011.jpg" alt="Routing model">
+      <div class="slide-caption">Agent routing: Kelly → Project Lead → sub-agents</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_017.jpg" alt="Project Lead phases">
+      <div class="slide-caption">Project Lead role — Scaffold through Ship</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_018.jpg" alt="Plan phase">
+      <div class="slide-caption">Plan phase — BMAD agent pipeline</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_019.jpg" alt="Build phase">
+      <div class="slide-caption">Build phase — parallel sub-agents with dependency graph</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_020.jpg" alt="Test phase">
+      <div class="slide-caption">Test phase — automated checks gate</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_021.jpg" alt="Ship phase">
+      <div class="slide-caption">Ship phase — App Store submission checklist</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_022.jpg" alt="Resubmit phase">
+      <div class="slide-caption">Resubmission loop — rejection handling</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_023.jpg" alt="Marketing factory">
+      <div class="slide-caption">Marketing Factory introduction</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_024.jpg" alt="Marketing pillars">
+      <div class="slide-caption">3 marketing pillars: App Store, Paid Ads, Social</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_025.jpg" alt="Marketing brief">
+      <div class="slide-caption">Marketing brief — competitive positioning</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_026.jpg" alt="Screenshot generation">
+      <div class="slide-caption">App Store screenshot generation pipeline</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_027.jpg" alt="Paid ads">
+      <div class="slide-caption">Paid ads creative — FocusFasting campaign</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_028.jpg" alt="Social strategy">
+      <div class="slide-caption">Social UGC strategy — 3-week launch calendar</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_030.jpg" alt="Marketing summary">
+      <div class="slide-caption">Full marketing output for FocusFasting</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_031.jpg" alt="Kelly dashboard">
+      <div class="slide-caption">Kelly Software Factory dashboard — active projects</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_033.jpg" alt="Session logs">
+      <div class="slide-caption">Project Lead session logs — full agent trace</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_036.jpg" alt="Project timeline">
+      <div class="slide-caption">Project timeline — all 7 phases completed</div>
+    </div>
+    <div class="slide-item" onclick="openLightbox(this)">
+      <img src="slides/slide_040.jpg" alt="Sub-agent sessions">
+      <div class="slide-caption">225 completed sub-agent sessions for one app</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="links">
+    <a href="https://x.com/KellyClaudeAI" target="_blank">@KellyClaudeAI</a>
+    <a href="https://x.com/Austen/status/2033669704083009822" target="_blank">Original broadcast</a>
+    <a href="https://gauntletai.com" target="_blank">Gauntlet AI</a>
+    <a href="kelly_broadcast_transcript.txt" target="_blank">Full transcript</a>
+  </div>
+  <div class="credit">SXSW 2026 · Gauntlet HQ · Austin, TX</div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<script>
+  // Fade in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Lightbox
+  function openLightbox(el) {
+    const img = el.querySelector('img');
+    const caption = el.querySelector('.slide-caption');
+    document.getElementById('lightbox-img').src = img.src;
+    document.getElementById('lightbox-caption').textContent = caption.textContent;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox(e) {
+    if (!e || e.target !== document.getElementById('lightbox-img')) {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+</script>
+</body>
+</html>
